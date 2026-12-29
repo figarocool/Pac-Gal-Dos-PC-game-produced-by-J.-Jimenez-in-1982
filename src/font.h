@@ -1,4 +1,4 @@
-/* IBM-compatible BIOS font from DOSBox, GPL-2.0-or-later. */
+/* Caratteri 8x8 del BIOS IBM, presi da DOSBox. Licenza GPL-2.0-or-later. */
 static const unsigned char font[256][8] = {
  {0,0,0,0,0,0,0,0},
  {126,129,165,129,189,153,129,126},

@@ -48,7 +48,7 @@ pc-speaker-test:
 	/tmp/pacgal-pc-speaker-test
 .PHONY: pc-speaker-test
 
-# Capture all construction states and score/PCM output for revision comparison.
+# Salva tutto ciò che si vede e si sente, per confrontare due versioni dei sorgenti.
 representation-dump:
 	$(CC) $(CPPFLAGS) -Isrc $(CFLAGS) tests/representation.c src/game.c src/presentation.c src/i18n.c src/audio.c -o /tmp/pacgal-representation $(LDLIBS)
 	/tmp/pacgal-representation > /tmp/pacgal-representation.bin
