@@ -58,12 +58,13 @@ class Vice:
     def premi(s,v,tieni=4,lascia=4): s.leva(v);s.quadri(tieni);s.leva(0);s.quadri(lascia)
     def testo(s,riga):
         return s.leggi(0xE800+riga*40,40).decode('cp437')
-    def foto(s,nome):
+    def foto(s,nome,bordo=False):
         from PIL import Image
         d=s.cmd(0x84,struct.pack('<BB',1,0));h=struct.unpack('<I',d[:4])[0]
         W,H,x,y,w,hh=struct.unpack('<HHHHHH',d[4:16]);b=d[4+h+4:] if len(d)-(4+h)==W*H+4 else d[-W*H:]
         im=Image.frombytes('P',(W,H),b[:W*H]);im.putpalette(bytes.fromhex(''.join(COLODORE)))
-        im.crop((x,y,x+w,y+hh)).convert('RGB').save(nome)
+        b=36 if bordo else 0
+        im=im.crop((max(0,x-b),max(0,y-b),min(W,x+w+b),min(H,y+hh+b)));im.convert('RGB').save(nome)
     def chiudi(s):
         try: os.killpg(s.p.pid,signal.SIGTERM)
         except OSError: pass

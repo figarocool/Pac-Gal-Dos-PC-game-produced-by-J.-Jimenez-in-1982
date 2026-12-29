@@ -207,11 +207,14 @@ static void raster(const Game *g,uint32_t *pixels,unsigned time) {
   }
  }
 #else
+ for(int y=0;y<RASTER_HEIGHT;y++)for(int x=0;x<4;x++)pixels[y*RASTER_WIDTH+x]=0xff000000;
  for(int y=0;y<25;y++)for(int x=0;x<80;x++) {
   int a=g->attr[y][x],c=g->ch[y][x];unsigned fg=rgb[a&15],bg=y==24?rgb[0]:rgb[(a>>4)&7];
   if((a&128)&&time%534>=267)fg=bg;
-  for(int yy=0;yy<8;yy++)for(int xx=0;xx<8;xx++)
-   pixels[(y*8+yy)*RASTER_WIDTH+x*8+xx]=0xff000000|((font[c][yy]&(128>>xx))?fg:bg);
+  /* The 1982 maze fills columns 0..78, so it touched the left edge and left a
+     blank column on the right. Half a character of offset evens the margins. */
+  for(int yy=0;yy<8;yy++)for(int xx=0;xx<8&&x*8+xx+4<RASTER_WIDTH;xx++)
+   pixels[(y*8+yy)*RASTER_WIDTH+x*8+xx+4]=0xff000000|((font[c][yy]&(128>>xx))?fg:bg);
  }
 #endif
 }
@@ -432,7 +435,7 @@ int main(int argc,char **argv) {
  #elif defined(PACGAL_DOS)
  const int window_width=640,window_height=480;
  #else
- const int window_width=960,window_height=720;const unsigned window_flags=SDL_WINDOW_RESIZABLE;
+ const int window_width=984,window_height=736;const unsigned window_flags=SDL_WINDOW_RESIZABLE;
  #endif
 #ifdef PACGAL_DOS
  SDL_Window *w=SDL_CreateWindow(i18n_text(I18N_WINDOW_TITLE),window_width,window_height,SDL_WINDOW_FULLSCREEN);
@@ -445,6 +448,9 @@ int main(int argc,char **argv) {
 #else
  SDL_Renderer *renderer=SDL_CreateRenderer(w,-1,SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC);
  if(!renderer)renderer=SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE);
+#endif
+#ifdef PACGAL_DOS
+ SDL_HideCursor(); /* The DOS backend otherwise draws an arrow over the maze. */
 #endif
  if(!renderer){fprintf(stderr,"Renderer: %s\n",SDL_GetError());SDL_Quit();return 1;}
  #ifdef VITA
@@ -592,7 +598,7 @@ int main(int argc,char **argv) {
    else snprintf(total,sizeof total,"T:%.1e",(double)remix_total_dots);
    screen_text(&display,24,18,total,7);
    for(unsigned c=0;c<sizeof logo-1;c++){display.ch[24][27+c]=(unsigned char)logo[c];display.attr[24][27+c]=(unsigned char)(c<18?15:7);}
-   screen_text(&display,24,49,byline,7);
+   screen_text(&display,24,48,byline,7);
    display.attr[24][79]=7;
   }
   raster(&display,pixels,now);SDL_UpdateTexture(tex,NULL,pixels,RASTER_WIDTH*4);
@@ -610,7 +616,9 @@ int main(int argc,char **argv) {
   #ifdef PACGAL_DOS
   int output_w=0,output_h=0;SDL_GetRenderOutputSize(renderer,&output_w,&output_h);view=(SDL_FRect){0,0,(float)output_w,(float)output_h};
   #else
-  SDL_GetRendererOutputSize(renderer,&view.w,&view.h);view.x=view.y=0;
+  SDL_GetRendererOutputSize(renderer,&view.w,&view.h);
+  /* Black surround, like the border of a period monitor. */
+  view.x=view.w/82;view.y=view.h/92;view.w-=2*view.x;view.h-=2*view.y;
   #endif
   #endif
 #ifdef PACGAL_DOS

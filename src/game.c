@@ -153,6 +153,9 @@ void game_init_remix(Game *g,uint32_t seed,unsigned level) {
  int powers[4][2]={{3,3},{3,35},{23,3},{23,35}};
  for(int r=2;r<24;r++)for(int c=1;c<39;c++)if(g->ch[r-1][c*2]==32) {
   int power=0;for(int i=0;i<4;i++)if(powers[i][0]==r&&powers[i][1]==c)power=1;
+  /* The starting cell stays empty, as in the classic maze: a pellet hidden there
+     was lost, still counted, if a life was lost before eating it. */
+  if(r==19&&c==19)continue;
   if(!(r>=12&&r<=15&&c>=17&&c<=22)){put(g,r,c*2,249,power?26:7);g->dots++;}
  }
  g->player.under=tile(g,19,19);put(g,19,38,1,7);

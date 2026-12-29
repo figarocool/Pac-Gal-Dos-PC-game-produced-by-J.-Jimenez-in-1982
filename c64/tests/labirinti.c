@@ -1,6 +1,6 @@
 /* Prova TUTTI i 65536 labirinti Remix possibili: il seme ha 16 bit, non ne esistono altri.
    In ognuno un giocatore percorre tutto con le vere regole di game.c, passando anche dai tunnel, e deve vincere.
-   uso: labirinti primo quanti ["pc" = senza la correzione del puntino di partenza fatta sul C64] */
+   uso: labirinti primo quanti */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,11 +30,10 @@ static void percorri(void){ /* visita in profondita', tornando sui propri passi 
   if(via<0||!muovi(via)){errore_mossa=1;return;}
  }}
 int main(int n,char **v){
- int primo=atoi(v[1]),quanti=atoi(v[2]),pc=n>3;
+ int primo=atoi(v[1]),quanti=atoi(v[2]);
  int guasti=0,min_punti=9999,max_punti=0,min_dist=999,seme_min=0,seme_max=0,seme_dist=0,prigioni=0,max_vicoli=0,seme_vicoli=0,max_fondo=0,seme_fondo=0;long vicoli=0;
  for(int s=primo;s<primo+quanti;s++){
   game_init_remix(&g,(uint32_t)s,1);
-  if(!pc&&g.player.under==249){g.player.under=32;g.dots--;}
   int fant[4][2],perche=0;
   for(int i=0;i<4;i++){Actor *a=&g.ghost[i];fant[i][0]=a->row;fant[i][1]=a->col;g.ch[a->row-1][a->col*2]=(unsigned char)a->under;}
   /* distanze dal giocatore: servono per i conti e per vedere se gli avversari escono di casa */

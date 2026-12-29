@@ -20,7 +20,7 @@ target_link_libraries(pacgal_psp PRIVATE ${SDL2_LIBRARIES} psputility)
 create_pbp_file(
   TARGET pacgal_psp
   TITLE "PAC-GAL 1982"
-  VERSION "01.01"
+  VERSION "01.02"
   ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/icon0.png"
   PREVIEW_PATH "${CMAKE_CURRENT_SOURCE_DIR}/preview.png"
   MEMSIZE 1

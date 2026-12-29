@@ -1,9 +1,9 @@
 {
   "vpk": "dist/PAC-GAL-PSVita.vpk",
-  "bytes": 701127,
-  "sha256": "96e860e2189672df47dd99127d1cd9b8e6c75ae0130bc9128b8ede4652f993d0",
+  "bytes": 701289,
+  "sha256": "b2329bcf3a36a564ee82a4147ab7e30053f67e51421ecef0b7a7c716dfd5fa9d",
   "title_id": "PACG19820",
-  "version": "01.17",
+  "version": "01.18",
   "zip_crc": "passed",
   "self_header": "passed",
   "images": {

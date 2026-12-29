@@ -1,6 +1,6 @@
 /* Partite Remix con avversari veri: a ogni mossa i puntini nella mappa devono essere quanti ne segna il contatore,
    altrimenti il livello non finirebbe mai. Le vite si ricaricano, cosi' capitano molte morti e molti pasti.
-   uso: partite primo quanti mosse ["pc"] */
+   uso: partite primo quanti mosse */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,9 +21,9 @@ static int scegli(int prudente){static short da[25][40];static int cr[960],cc[96
    if(prudente){int male=0;for(int i=0;i<4;i++)if(g.ghost[i].color<=7&&abs(g.ghost[i].row-y)+abs(g.ghost[i].col-x)<=prudente)male=1;if(male)continue;}
    da[y][x]=h==1?d:da[r][c];cr[t]=y;cc[t++]=x;}}
  return -1;}
-int main(int n,char **v){int primo=atoi(v[1]),quanti=atoi(v[2]),mosse=atoi(v[3]),pc=n>4,sfasati=0,vinti=0;long morti=0,pasti=0,tot=0;
+int main(int n,char **v){int primo=atoi(v[1]),quanti=atoi(v[2]),mosse=atoi(v[3]),sfasati=0,vinti=0;long morti=0,pasti=0,tot=0;
  for(int s=primo;s<primo+quanti;s++){
-  game_init_remix(&g,(uint32_t)s,1);if(!pc&&g.player.under==249){g.player.under=32;g.dots--;}
+  game_init_remix(&g,(uint32_t)s,1);
   int m=0;for(;m<mosse&&!g.ended;m++){
    int d=scegli(3);if(d<0)d=scegli(1);if(d<0)d=scegli(0);
    /* a volte lui e gli avversari girano in tondo all'infinito: ogni tanto cambia strada */

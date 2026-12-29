@@ -165,12 +165,7 @@ static void prepara_livello(uint8_t ancora) {
  uint16_t s=nuovo_seme();
  memset(partita.ch,32,sizeof partita.ch);
  scavo=1;                                        /* da qui il labirinto si vede nascere */
- if(remix) {
-  game_init_remix(&partita,s,livello);
-  /* game.c lascia un puntino contato sotto la faccina: perdendo subito una vita sparirebbe senza essere
-     scalato e il livello non finirebbe piu'. Qui la casella di partenza e' vuota, come nel labirinto classico. */
-  if(partita.player.under==249){partita.player.under=32;partita.dots--;}
- }
+ if(remix)game_init_remix(&partita,s,livello);
  else if(ancora)game_restart(&partita,s);
  else game_init(&partita,s);
  aspetta(13);scavo=0;

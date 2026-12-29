@@ -17,7 +17,7 @@ target_link_libraries(pacgal_vita SDL2
  ScePower_stub SceProcessmgr_stub m)
 vita_create_self(eboot.bin pacgal_vita SAFE)
 vita_create_vpk(pac-gal.vpk "PACG19820" eboot.bin
- VERSION "01.17" NAME "PAC-GAL 1982"
+ VERSION "01.18" NAME "PAC-GAL 1982"
  FILE sce_sys/icon0.png sce_sys/icon0.png
  FILE sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
  FILE sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png

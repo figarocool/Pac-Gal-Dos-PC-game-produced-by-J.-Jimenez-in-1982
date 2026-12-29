@@ -17,7 +17,7 @@ with zipfile.ZipFile(package) as z:
   key=data[keys+off:].split(b'\0')[0].decode();raw=data[values+voff:values+voff+size]
   metadata[key]=raw.rstrip(b'\0').decode() if fmt==0x204 else raw.hex()
  assert metadata['TITLE_ID']=='PACG19820'
- assert metadata['APP_VER']=='01.17'
+ assert metadata['APP_VER']=='01.18'
  pngs={}
  for name,size in expected.items():
   data=z.read(name);assert data[:8]==b'\x89PNG\r\n\x1a\n'
