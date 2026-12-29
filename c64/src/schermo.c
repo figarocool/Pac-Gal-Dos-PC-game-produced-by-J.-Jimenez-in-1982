@@ -5,7 +5,11 @@
 Pezzo pezzi[5];
 volatile uint16_t passo_pezzi=60;
 volatile uint8_t scavo;
-uint8_t colore_muri=AZZURRO;
+uint8_t colore_muri=AZZURRO,a_colori;
+/* In bianco e nero restano solo i grigi: chiaro per quasi tutto, bianco per cio' che deve spiccare. */
+static const uint8_t grigi[16]={NERO,BIANCO,GRIGIO_CHIARO,GRIGIO_CHIARO,GRIGIO_CHIARO,GRIGIO_CHIARO,GRIGIO_CHIARO,
+ BIANCO,GRIGIO_CHIARO,GRIGIO_CHIARO,GRIGIO_CHIARO,GRIGIO_SCURO,GRIGIO,BIANCO,GRIGIO_CHIARO,GRIGIO_CHIARO};
+uint8_t tinta(uint8_t colore) {return a_colori?colore:grigi[colore];}
 static uint8_t riga_scavo,bit_alto[5]={1,2,4,8,16};
 #define IN_PUNTI(casella) ((uint16_t)(casella)<<10)   /* 8 punti da 128 parti */
 
@@ -30,7 +34,7 @@ void schermo_prepara(void) {
 void schermo_pulisci(void) {pezzi_nascondi();memset(SCHERMO,32,1000);}
 void riga_vuota(uint8_t riga) {memset(SCHERMO+(uint16_t)riga*40,32,40);}
 void scrivi(uint8_t riga,uint8_t colonna,const char *t,uint8_t colore) {
- uint16_t posto=(uint16_t)riga*40+colonna;uint8_t *s=SCHERMO+posto,*k=COLORI+posto;
+ uint16_t posto=(uint16_t)riga*40+colonna;uint8_t *s=SCHERMO+posto,*k=COLORI+posto;colore=tinta(colore);
  for(uint8_t i=0;t[i];i++){s[i]=(uint8_t)t[i];k[i]=colore;}
 }
 void scrivi_centro(uint8_t riga,const char *t,uint8_t colore) {
@@ -52,7 +56,7 @@ void casella(const Game *g,uint8_t riga,uint8_t colonna) {
  if(c>=3&&c<=6){c=(uint8_t)g->ghost[c-3].under;speciale=0;}
  else if(c<3||c==168)c=32;
  if(c==249) {
-  if(speciale){c=PUNTO_SPECIALE;k=GIALLO;}else k=GRIGIO_CHIARO;
+  if(speciale){c=PUNTO_SPECIALE;k=tinta(GIALLO);}else k=GRIGIO_CHIARO;
  }
  SCHERMO[posto]=c;COLORI[posto]=k;
 }
@@ -62,6 +66,7 @@ void spegni_speciale(uint8_t riga,uint8_t colonna) {
  if(SCHERMO[posto]==PUNTO_SPECIALE){SCHERMO[posto]=249;COLORI[posto]=GRIGIO_CHIARO;}
 }
 void labirinto(const Game *g) {
+ uint8_t giallo=tinta(GIALLO);
  for(uint8_t r=0;r<24;r++) {
   const uint8_t *ch=g->ch[r],*at=g->attr[r];
   uint8_t *s=SCHERMO+(uint16_t)r*40,*k=COLORI+(uint16_t)r*40;
@@ -69,7 +74,7 @@ void labirinto(const Game *g) {
    uint8_t due=(uint8_t)(c*2),t=ch[due];
    if(t<7||t==168){casella(g,r,c);continue;}
    if(t==249) {
-    if(at[due]&128){s[c]=PUNTO_SPECIALE;k[c]=GIALLO;}else {s[c]=249;k[c]=GRIGIO_CHIARO;}
+    if(at[due]&128){s[c]=PUNTO_SPECIALE;k[c]=giallo;}else {s[c]=249;k[c]=GRIGIO_CHIARO;}
    } else {s[c]=t;k[c]=colore_muri;}
   }
  }
@@ -114,7 +119,9 @@ void schermo_fotogramma(void) {
   posto[0]=(uint8_t)x;posto[1]=(uint8_t)((uint8_t)(p->y>>7)+50);
   if(x>>8)alti|=bit_alto[i];
   accesi|=bit_alto[i];
-  (&REG(0xD027))[i]=p->colore;
+  uint8_t k=p->colore;
+  if(k&LAMPEGGIA)k=(fotogrammi&8)?GRIGIO_SCURO:k&15;
+  (&REG(0xD027))[i]=a_colori?k:grigi[k];
   uint8_t f=p->figura;
   if(f==FIGURA_FACCIA&&p->x+p->y!=p->arrivo_x+p->arrivo_y&&(fotogrammi&8))f=FIGURA_BOCCA;
   PUNTATORI[i]=(uint8_t)(176+f);

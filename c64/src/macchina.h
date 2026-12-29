@@ -46,6 +46,9 @@ extern Pezzo pezzi[5];                  /* 0 = giocatore, 1..4 = avversari */
 extern volatile uint16_t passo_pezzi;   /* strada fatta a ogni fotogramma */
 extern volatile uint8_t scavo;          /* 1 = mostra il labirinto mentre viene costruito */
 extern uint8_t colore_muri;
+extern uint8_t a_colori;                /* 0 = bianco e nero, come l'originale: si parte cosi' */
+#define LAMPEGGIA 128                   /* da sommare al colore di un personaggio */
+uint8_t tinta(uint8_t colore);          /* il colore giusto per il modo scelto */
 void schermo_prepara(void);
 void schermo_pulisci(void);
 void schermo_fotogramma(void);
@@ -65,7 +68,7 @@ void svanisci(uint8_t quanto);
 
 /* --- testi --- */
 enum {T_PUNTI,T_VINTO,T_ANCORA,T_LIVELLO,T_GIOCO,T_NORMALE,T_REMIX,T_RITMO,T_RITMI,
-      T_LINGUA=T_RITMI+4,T_NOME_LINGUA,T_PAUSA,T_AIUTO1,T_AIUTO2,T_PRONTI,T_FINE,T_QUANTI};
+      T_COLORI=T_RITMI+4,T_BIANCO_NERO,T_A_COLORI,T_LINGUA,T_NOME_LINGUA,T_PAUSA,T_AIUTO1,T_AIUTO2,T_PRONTI,T_FINE,T_QUANTI};
 extern uint8_t lingua;
 const char *testo(uint8_t quale);
 #endif

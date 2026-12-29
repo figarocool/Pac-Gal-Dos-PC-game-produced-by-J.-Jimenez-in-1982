@@ -37,7 +37,7 @@ static void stato(void) {
  c+=scrivi_numero(RIGA_STATO,c,(uint16_t)partita.dots,GRIGIO_CHIARO);
  for(;c<11;c++)SCHERMO[RIGA_STATO*40+c]=32;
  for(uint8_t i=0;i<3;i++) {
-  SCHERMO[RIGA_STATO*40+12+i]=i<partita.lives?1:32;COLORI[RIGA_STATO*40+12+i]=GIALLO;
+  SCHERMO[RIGA_STATO*40+12+i]=i<partita.lives?1:32;COLORI[RIGA_STATO*40+12+i]=tinta(GIALLO);
  }
  if(remix)scrivi_numero(RIGA_STATO,33,raccolti,GRIGIO_CHIARO);
 }
@@ -46,7 +46,7 @@ static void colora_fantasmi(void) {
  for(uint8_t i=0;i<4;i++) {
   const Actor *a=&partita.ghost[i];uint8_t k=colori_fantasmi[i];
   /* Color sopra 7 = si puo' mangiare; nelle ultime mosse avvisa col bianco. */
-  if(a->color>7)k=a->timer<5&&(a->timer&1)?BIANCO:VERDE_CHIARO;
+  if(a->color>7)k=a->timer<5&&(a->timer&1)?BIANCO:VERDE_CHIARO|(a_colori?0:LAMPEGGIA);
   pezzi[i+1].colore=k;pezzi[i+1].figura=FIGURA_FANTASMI+i;
  }
 }
@@ -158,14 +158,19 @@ static uint8_t gioca(void) {
 }
 /* ---------------------------------------------------------------- inizio livello */
 static void prepara_livello(uint8_t ancora) {
- colore_muri=remix?colori_livelli[(livello-1)&7]:AZZURRO;
+ colore_muri=tinta(remix?colori_livelli[(livello-1)&7]:AZZURRO);
  schermo_pulisci();memset(COLORI,colore_muri,960);
  riga_stato();
  suono_zitto();suono_effetto(SOUND_INTRO);if(remix)suono_effetto(SOUND_INTRO);
  uint16_t s=nuovo_seme();
  memset(partita.ch,32,sizeof partita.ch);
  scavo=1;                                        /* da qui il labirinto si vede nascere */
- if(remix)game_init_remix(&partita,s,livello);
+ if(remix) {
+  game_init_remix(&partita,s,livello);
+  /* game.c lascia un puntino contato sotto la faccina: perdendo subito una vita sparirebbe senza essere
+     scalato e il livello non finirebbe piu'. Qui la casella di partenza e' vuota, come nel labirinto classico. */
+  if(partita.player.under==249){partita.player.under=32;partita.dots--;}
+ }
  else if(ancora)game_restart(&partita,s);
  else game_init(&partita,s);
  aspetta(13);scavo=0;
@@ -176,7 +181,7 @@ static void prepara_livello(uint8_t ancora) {
 }
 static void festa(void) {
  suono_zitto();suono_effetto(SOUND_EAT);
- for(uint8_t i=0;i<8;i++){tingi_muri((i&1)?colore_muri:BIANCO);aspetta(5);}
+ for(uint8_t i=0;i<8;i++){tingi_muri((i&1)?colore_muri:a_colori?BIANCO:GRIGIO_SCURO);aspetta(5);}
 }
 /* Aspetta la risposta alla domanda "Ancora?": 1 = si'. */
 static uint8_t ancora(uint8_t frase) {
@@ -217,7 +222,7 @@ static const char *const insegna[5]={
  "#    #  #  ##       ### #  # ### "};
 static void titolo(void) {
  for(uint8_t r=0;r<5;r++)for(uint8_t c=0;insegna[r][c];c++)if(insegna[r][c]=='#') {
-  uint16_t p=(uint16_t)(r+1)*40+4+c;SCHERMO[p]=219;COLORI[p]=c<13?GIALLO:c<18?BIANCO:ROSA;
+  uint16_t p=(uint16_t)(r+1)*40+4+c;SCHERMO[p]=219;COLORI[p]=tinta(c<13?GIALLO:c<18?BIANCO:ROSA);
  }
 }
 static void voce(uint8_t riga,uint8_t scelta,const char *nome,const char *valore) {
@@ -226,13 +231,14 @@ static void voce(uint8_t riga,uint8_t scelta,const char *nome,const char *valore
  scrivi(riga,10,nome,scelta?BIANCO:GRIGIO);scrivi(riga,20,valore,scelta?GIALLO:GRIGIO_CHIARO);
 }
 static void voci(uint8_t scelta) {
- voce(12,scelta==0,testo(T_GIOCO),testo(remix?T_REMIX:T_NORMALE));
- voce(14,scelta==1,testo(T_RITMO),testo(T_RITMI+ritmo));
- voce(16,scelta==2,testo(T_LINGUA),testo(T_NOME_LINGUA));
+ voce(11,scelta==0,testo(T_GIOCO),testo(remix?T_REMIX:T_NORMALE));
+ voce(13,scelta==1,testo(T_RITMO),testo(T_RITMI+ritmo));
+ voce(15,scelta==2,testo(T_COLORI),testo(a_colori?T_A_COLORI:T_BIANCO_NERO));
+ voce(17,scelta==3,testo(T_LINGUA),testo(T_NOME_LINGUA));
  scrivi_centro(22,testo(T_AIUTO2),VERDE_CHIARO);scrivi_centro(24,testo(T_AIUTO1),GRIGIO_SCURO);
 }
 /* La scenetta: prima scappa lei, poi scappano loro. */
-#define RIGA_SFILATA 19
+#define RIGA_SFILATA 20
 static uint8_t ritorno;
 static void sfilata_parti(void) {
  for(uint8_t i=0;i<5;i++) {
@@ -240,7 +246,7 @@ static void sfilata_parti(void) {
   pezzo_metti(i,RIGA_SFILATA,da);
   pezzi[i].arrivo_x=(uint16_t)(ritorno?(i?(uint8_t)(i*2-2):4):(i?(uint8_t)(34-i*2):39))<<10;
   pezzi[i].figura=i?FIGURA_FANTASMI+i-1:FIGURA_FACCIA;
-  pezzi[i].colore=i?(ritorno?VERDE_CHIARO:colori_fantasmi[i-1]):GIALLO;
+  pezzi[i].colore=i?(ritorno?VERDE_CHIARO|(a_colori?0:LAMPEGGIA):colori_fantasmi[i-1]):GIALLO;
  }
 }
 static uint8_t sfilata_finita(void) {
@@ -250,23 +256,27 @@ static uint8_t sfilata_finita(void) {
  }
  return 1;
 }
-static void menu(void) {
- static uint8_t scelta;
- schermo_pulisci();titolo();
+static void intestazione(void) {
+ titolo();
  scrivi_centro(8,"Al J. Jim\202nez, May 1982",GRIGIO_CHIARO);
  scrivi_centro(9,"Commodore 64: Stefano Basile, 2026",GRIGIO);
+}
+static void menu(void) {
+ static uint8_t scelta;
+ schermo_pulisci();intestazione();
  voci(scelta);passo_pezzi=110;ritorno=0;sfilata_parti();comandi_azzera();
  for(;;) {
   if(sfilata_finita()){pezzi_nascondi();ritorno=!ritorno;sfilata_parti();}
   uint8_t n=comandi_nuovi();
   if(n&FUOCO){nuovo_seme();return;}
   if(!(n&15))continue;
-  if(n&SU)scelta=scelta?scelta-1:2;
-  if(n&GIU)scelta=scelta<2?scelta+1:0;
+  if(n&SU)scelta=scelta?scelta-1:3;
+  if(n&GIU)scelta=scelta<3?scelta+1:0;
   if(n&(SINISTRA|DESTRA)) {
    uint8_t avanti=(n&DESTRA)!=0;
    if(scelta==0)remix=!remix;
    else if(scelta==1)ritmo=(ritmo+(avanti?1:3))&3;
+   else if(scelta==2){a_colori=!a_colori;intestazione();}
    else lingua=avanti?(lingua<2?lingua+1:0):(lingua?lingua-1:2);
   }
   suono_effetto(SOUND_FLOOR);voci(scelta);

@@ -9,7 +9,7 @@ Su un C64: `build/pac-gal.d64`, poi `LOAD"PAC-GAL",8,1` e `RUN`. Funziona in PAL
 
 - Joystick in porta 2, oppure W A S D / tasti cursore, SPAZIO o RETURN = fuoco.
 - In partita: fuoco o P = pausa, Q = menu.
-- Menu: gioco Normale o Remix, quattro ritmi (Originale = 350 ms a casella), italiano, inglese, spagnolo.
+- Menu: gioco Normale o Remix, quattro ritmi (Originale = 350 ms a casella), bianco e nero (come l'originale, si parte così) o a colori, italiano, inglese, spagnolo.
 
 ## Costruire
 Serve [llvm-mos](https://llvm-mos.org) in `~/.local/opt/llvm-mos` (o nella cartella indicata da `LLVM_MOS`) e `c1541` di VICE.

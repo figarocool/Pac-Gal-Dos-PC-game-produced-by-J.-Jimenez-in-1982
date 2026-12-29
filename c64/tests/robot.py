@@ -35,6 +35,9 @@ def scegli(g):
                 visti.add(z);coda.append((z,primo or d,n+1))
     return None
 mosse=0;ultimo=''
+def conta():
+    """I puntini nella mappa devono essere quanti ne segna il contatore, o il livello non finisce."""
+    g=G();return sum(g.c(r,c)==249 for r in range(24) for c in range(40))+sum(u==249 for u in g.sotto)-g.punti
 def confronta():
     """Lo schermo deve corrispondere alla mappa del gioco, personaggi esclusi."""
     g=G();s=v.leggi(0xE800,960);k=0
@@ -53,7 +56,8 @@ try:
     if modo=='remix': v.premi(8)
     v.premi(2)
     for _ in range((ritmo-1)%4): v.premi(8)
-    print(modo,v.testo(14).split()[-1],'NTSC' if v.num('ntsc') else 'PAL','vite infinite' if regalo else '')
+    if 'colori' in sys.argv: v.premi(2);v.premi(8)
+    print(modo,v.testo(13).split()[-1],'NTSC' if v.num('ntsc') else 'PAL','vite infinite' if regalo else '')
     v.leva(16);v.quadri(3);v.leva(0)
     A=v.sim['game_player_step'];M=v.sim['suoni_mossa'];F=v.sim['festa'];N=v.sim['ancora'];E=v.sim['scena_effetto'];L=v.sim['gioca']
     for n in('game_player_step','suoni_mossa','festa','ancora','scena_effetto','gioca'): v.ferma(n)
@@ -76,6 +80,7 @@ try:
             if mosse%25==0:
                 # a questo punto la mossa di prima e' tutta sullo schermo
                 k=confronta();sbagli+=k
+                if not regalo: assert conta()==0,('puntini e contatore diversi',conta())
                 if k and fuori: v.foto(fuori/f'{modo}-sbaglio{mosse}.png')
         elif a==M: ritardi.append(v.num('orologio',4)-inizio)
         elif a==E:
