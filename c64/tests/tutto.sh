@@ -9,10 +9,11 @@ lancia regole bash -c regole
 lancia scritte python3 tests/larghezze.py
 lancia tunnel python3 tests/tunnel.py
 lancia audio python3 tests/audio.py $T/a.wav
+lancia passi python3 tests/vuoto.py $T/v.wav
 lancia partita python3 tests/robot.py normale 1
 lancia vittoria python3 tests/robot.py normale 3 vite
 lancia remix python3 tests/robot.py remix 3 vite colori
 lancia ntsc python3 tests/robot.py remix 1 ntsc
 wait "${P[@]}"; e=0
-for f in regole scritte tunnel audio partita vittoria remix ntsc; do echo "== $f"; tail -n 7 $T/$f.txt | cut -c1-150; grep -q '^esito 0$' $T/$f.txt || e=1; done
+for f in regole scritte tunnel audio passi partita vittoria remix ntsc; do echo "== $f"; tail -n 7 $T/$f.txt | cut -c1-150; grep -q '^esito 0$' $T/$f.txt || e=1; done
 [ $e = 0 ] && echo "TUTTO BENE" || echo "QUALCOSA NON VA"; exit $e
